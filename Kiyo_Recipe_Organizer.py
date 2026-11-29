@@ -1,6 +1,5 @@
 import time
 from pathlib import Path
-from re import search
 from tkinter import *
 from tkinter import Canvas, PhotoImage, Scrollbar, filedialog, messagebox, ttk
 
@@ -712,7 +711,7 @@ class Recipe_Organizer_System:
             messagebox.showerror("Error", "Please select an ingredient.")
             return
         if not user_entry.strip():
-            messagebox.showerror("Errror", "Please enter a number.")
+            messagebox.showerror("Error", "Please enter a number.")
             return
         try:
             user_entry = float(user_entry)
@@ -1453,6 +1452,9 @@ class Recipe_Organizer_System:
 
 class Recipe_Organizer_System_With_Home(Recipe_Organizer_System):
     def homePage(self):
+
+        self.window.config(menu="")
+        self.current_user = None
 
         for widget in self.window.winfo_children():
             widget.destroy()
