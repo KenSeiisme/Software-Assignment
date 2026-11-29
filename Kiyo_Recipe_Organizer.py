@@ -941,6 +941,7 @@ class Recipe_Organizer_System:
         lines = []
         for my_recipe in self.my_recipes:
             # Replace '|' to protect delimiter and escape newlines so each recipe stays on 1 line
+            user = my_recipe["user"].replace("|", "/")
             name = my_recipe["name"].replace("|", "/").replace("\n", "\\n")
             ingredients = (
                 my_recipe["ingredients"].replace("|", "/").replace("\n", "\\n")
