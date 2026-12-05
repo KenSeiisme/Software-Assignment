@@ -148,7 +148,7 @@ class Recipe_Organizer_System:
         username = self.username_entry.get().strip()
         password = self.password_entry.get().strip()
 
-        # Password validation
+        # Username validation
         if len(username) == 0:
             messagebox.showerror("Registration Failed", "Username cannot be empty.")
             return False
@@ -158,6 +158,7 @@ class Recipe_Organizer_System:
                 "Registration Failed", "Username can only contain letters and numbers."
             )
             return False
+        # Password validation
         elif len(password) < 5:
             messagebox.showerror(
                 "Registration Failed", "Password must be at least 5 characters long."
@@ -166,7 +167,7 @@ class Recipe_Organizer_System:
         ### Check if the password contain only letters and numbers
         elif not password.isalnum():
             messagebox.showerror(
-                "Registration Failed", "Password can only contain letters and numbers."
+                "Registration Failed", "Password can only contain letters or numbers."
             )
             return False
         elif username in self.users:
@@ -483,6 +484,10 @@ class Recipe_Organizer_System:
                 fg=FG_COLOR,
             ).pack(fill="both", expand=True)
 
+    """Display details of a selected recipe.
+    This method clears the current window and displays the details of the selected recipe,
+    including its name, image, category, author, ingredients, and instructions."""
+
     def show_details(self, recipe):
         for widget in self.window.winfo_children():
             widget.destroy()
@@ -645,6 +650,7 @@ class Recipe_Organizer_System:
                     fg=FG_COLOR,
                 ).pack(anchor="w", pady=5)
 
+    # Custimize window
     def customize(self, recipe):
         self.c_window = Toplevel()
         self.c_window.title("Customize Recipe")
@@ -727,7 +733,7 @@ class Recipe_Organizer_System:
                 original_amount = item["amount"]
                 break
 
-        # Formula to calculate
+        # Formula to calculate by ratio
         ratio = user_entry / original_amount
 
         for widget in self.result_frame.winfo_children():
@@ -755,6 +761,8 @@ class Recipe_Organizer_System:
     def search_recipe(self):
         search_text = self.search_entry.get().strip().lower()
 
+        # If the search text is empty, display all recipes
+        # Search for recipes that match the search text in name, category, or tags
         search_results = [
             recipe
             for recipe in self.get_all_recipes()
@@ -805,7 +813,7 @@ class Recipe_Organizer_System:
         canvas.create_image(0, 0, anchor="nw", image=self.profile_image)
         canvas.pack()
 
-        # show user details
+        # Show user details
         user_text = f"Username: {self.current_user}"
         Label(
             self.window,
@@ -850,6 +858,7 @@ class Recipe_Organizer_System:
             fg=FG_COLOR,
         ).pack(pady=(60, 30))
 
+        # Receive User Input
         Label(
             self.window, text="Current Password", font=20, bg=BG_COLOR, fg=FG_COLOR
         ).pack()
@@ -859,8 +868,10 @@ class Recipe_Organizer_System:
         Label(self.window, text="New Password", font=20, bg=BG_COLOR, fg=FG_COLOR).pack(
             pady=(20, 0)
         )
+
         self.new_password_entry = Entry(self.window, font=20)
         self.new_password_entry.pack()
+
         Label(
             self.window,
             text="Password at least 5 characters",
@@ -903,6 +914,7 @@ class Recipe_Organizer_System:
         new_password = self.new_password_entry.get().strip()
         confirm_password = self.confirm_password_entry.get().strip()
 
+        # Validation checks for password change
         if old_password != self.users.get(self.current_user):
             messagebox.showerror(
                 "Change Password Failed", "Current password is incorrect."
@@ -916,7 +928,7 @@ class Recipe_Organizer_System:
         elif not new_password.isalnum():
             messagebox.showerror(
                 "Change Password Failed",
-                "Password can only contain letters and numbers.",
+                "Password can only contain letters or numbers.",
             )
             return False
         elif new_password == old_password:
@@ -932,6 +944,7 @@ class Recipe_Organizer_System:
             )
             return False
         else:
+            # Update the password for the current user and save the changes
             self.users[self.current_user] = new_password
             self.save_users(self.users)
             messagebox.showinfo("Password Updated", "Password changed successfully!")
@@ -958,8 +971,10 @@ class Recipe_Organizer_System:
     def load_my_recipes(self):
         loaded = []
         if self.MY_RECIPE_FILE.exists():
+            # Read the file content with UTF-8 encoding and split it into lines
             lines = self.MY_RECIPE_FILE.read_text(encoding="utf-8").splitlines()
             for line in lines:
+                # Split the line into its components using '|' as the delimiter
                 parts = line.split("|")
                 if len(parts) == 5:
                     loaded.append(
@@ -1031,6 +1046,7 @@ class Recipe_Organizer_System:
         user_recipes = [
             user for user in self.my_recipes if user["user"] == self.current_user
         ]
+        # Display a message if the user has no recipes
         if not user_recipes:
             Label(
                 scroll_frame,
@@ -1132,6 +1148,7 @@ class Recipe_Organizer_System:
         messagebox.showinfo("Saved", "You can view My Recipe to edit or delete.")
         self.my_Recipe()
 
+    # Upload photo
     def choose_recipe_photo(self):
         path = filedialog.askopenfilename(
             title="Choose a recipe photo",
@@ -1144,6 +1161,7 @@ class Recipe_Organizer_System:
 
         # Get the image size
         try:
+            # Use the first recipe's image as a reference for target size
             ref_img = PhotoImage(file=str(project_dir / recipes[0]["image"]))
             target_w, target_h = ref_img.width(), ref_img.height()
         except Exception:
@@ -1153,11 +1171,14 @@ class Recipe_Organizer_System:
 
         # Scale the image
         if src.width() < target_w or src.height() < target_h:
+            # Calculate the zoom factor to ensure the image is at least as large as the target size
             zoom_x = (target_w + src.width() - 1) // src.width()
             zoom_y = (target_h + src.height() - 1) // src.height()
+            # Use the maximum zoom factor to ensure both dimensions meet or exceed the target size
             zoom = max(1, zoom_x, zoom_y)
             src = src.zoom(zoom, zoom)
         else:
+            # Calculate the subsample factor to ensure the image is not larger than the target size
             scale = min(src.width() // target_w, src.height() // target_h)
             if scale > 1:
                 src = src.subsample(scale, scale)
@@ -1165,6 +1186,7 @@ class Recipe_Organizer_System:
         # Crop the image by center
         crop_w = min(src.width(), target_w)
         crop_h = min(src.height(), target_h)
+        # Calculate the coordinates for cropping the image to the target size
         x1 = (src.width() - crop_w) // 2
         y1 = (src.height() - crop_h) // 2
         x2 = x1 + crop_w
@@ -1172,6 +1194,7 @@ class Recipe_Organizer_System:
 
         # Crop the image
         cropped = PhotoImage(width=crop_w, height=crop_h)
+        # Use the 'copy' method to copy the desired portion of the source image to the cropped image
         cropped.tk.call(cropped, "copy", src, "-from", x1, y1, x2, y2, "-to", 0, 0)
 
         # Save the file into images
